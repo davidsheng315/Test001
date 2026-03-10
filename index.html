@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多活动AA分账 · 随行随算</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f3f5f9;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 8px 16px rgba(0,20,40,0.06);
+            padding: 32px 28px;
+        }
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1a2639;
+        }
+        h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            background: #eef2ff;
+            color: #2e3b5a;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 0.2px;
+        }
+        .sub {
+            color: #4a5568;
+            margin-bottom: 32px;
+            border-left: 4px solid #7b8cde;
+            padding-left: 18px;
+            background: #f8fafd;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+        /* 左侧面板——活动与人员 */
+        .left-panel {
+            flex: 2;
+            min-width: 380px;
+        }
+        /* 右侧结果 */
+        .right-panel {
+            flex: 1.4;
+            min-width: 320px;
+        }
+        .section {
+            background: #f9faff;
+            border-radius: 24px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e8ecf5;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .section-title {
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e2b41;
+        }
+        .section-title i {
+            font-style: normal;
+            background: #d9e2fb;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #1f2b48;
+        }
+        .member-list, .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 10px 16px;
+            border-radius: 60px;
+            border: 1px solid #e2e7f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+        }
+        .member-tag {
+            background: #2d3a5e;
+            color: white;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .member-info {
+            flex: 2;
+            font-weight: 500;
+        }
+        .member-balance {
+            font-weight: 600;
+            color: #1f2b41;
+            min-width: 70px;
+            text-align: right;
+            font-size: 1rem;
+        }
+        .green {
+            color: #0f7b4e;
+        }
+        .red {
+            color: #b13e3e;
+        }
+        .remove-btn {
+            background: none;
+            border: 1px solid #dbe1ec;
+            cursor: pointer;
+            color: #7f8b9f;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+        }
+        .remove-btn:hover {
+            background: #fee9e9;
+            border-color: #f0b6b6;
+            color: #b13e3e;
+        }
+        .activity-item {
+            background: white;
+            border-radius: 18px;
+            padding: 16px 18px;
+            border: 1px solid #e2eaf2;
+            margin-bottom: 12px;
+        }
+        .activity-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .act-name {
+            font-weight: 650;
+            background: #eef3ff;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 1.0rem;
+            color: #1f2f4f;
+        }
+        .act-paid {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .act-paid select, .act-paid input {
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #ccd7e8;
+            background: white;
+            font-size: 0.9rem;
+        }
+        .act-paid input {
+            width: 110px;
+        }
+        .participant-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            align-items: center;
+            margin: 6px 0 6px 0;
+        }
+        .parti-check {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f2f5fa;
+            padding: 5px 14px 5px 8px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            border: 1px solid #dbe2ee;
+        }
+        .parti-check input {
+            margin-right: 2px;
+            accent-color: #4169b3;
+            width: 18px;
+            height: 18px;
+        }
+        .add-member-area, .add-activity-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .add-member-area input, .add-activity-area input {
+            padding: 14px 18px;
+            border-radius: 50px;
+            border: 1px solid #cbd5e1;
+            flex: 1 1 180px;
+            background: white;
+            font-size: 0.95rem;
+        }
+        .primary-btn {
+            background: #2b3b60;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(30,60,130,0.2);
+            border: 1px solid #1e2b46;
+        }
+        .primary-btn:hover {
+            background: #1f2d4e;
+        }
+        .secondary-btn {
+            background: white;
+            border: 1px solid #afbed6;
+            color: #1f2d4a;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .secondary-btn:hover {
+            background: #ecf0f7;
+        }
+        .summary-box {
+            background: #1f2b41;
+            color: white;
+            border-radius: 24px;
+            padding: 26px 24px;
+            margin-bottom: 28px;
+        }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin: 12px 0;
+        }
+        .debt-list {
+            background: white;
+            border-radius: 24px;
+            padding: 6px 0;
+            border: 1px solid #e3eaf3;
+            overflow: hidden;
+        }
+        .debt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid #eef2f8;
+            font-size: 1.05rem;
+        }
+        .debt-item:last-child {
+            border-bottom: none;
+        }
+        .debt-arrow {
+            color: #7f8fa3;
+            margin: 0 10px;
+        }
+        .badge {
+            background: #d1defa;
+            color: #1c2b44;
+            border-radius: 40px;
+            padding: 4px 15px;
+            font-weight: 500;
+        }
+        .warning-note {
+            background: #fff6df;
+            border-radius: 18px;
+            padding: 14px 20px;
+            color: #73510b;
+            margin: 20px 0 0;
+            font-size: 0.95rem;
+            border: 1px solid #fbdfa2;
+        }
+        .footer-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="card" id="app">
+    <h1>
+        🧾 随行随分 · 灵活AA
+        <small>活动/吃饭分开算</small>
+    </h1>
+    <div class="sub">
+        ✦ 每个人只参与部分活动 ✦ 谁垫付自动记录 ✦ 最终结算清晰债务
+    </div>
+
+    <div class="dashboard">
+        <!-- 左侧：人员 + 活动管理 -->
+        <div class="left-panel">
+            <!-- 参与者区块 -->
+            <div class="section">
+                <div class="section-title">
+                    👥 同行小伙伴 <i>{{ members.length }} 人</i>
+                </div>
+                <div class="member-list" id="memberList">
+                    <div v-for="(m, idx) in members" :key="m.id" class="member-item">
+                        <span class="member-tag">{{ idx+1 }}</span>
+                        <span class="member-info">{{ m.name }}</span>
+                        <span class="member-balance" :class="{'green': m.balance>0, 'red': m.balance<0}">
+                            {{ m.balance >=0 ? '+' : '' }}{{ m.balance.toFixed(2) }}
+                        </span>
+                        <button class="remove-btn" @click="removeMember(m.id)" title="移除">✕</button>
+                    </div>
+                </div>
+                <div class="add-member-area">
+                    <input type="text" v-model="newMemberName" placeholder="姓名, 例如: 小鹿" @keyup.enter="addMember">
+                    <button class="primary-btn" @click="addMember">➕ 添加</button>
+                </div>
+            </div>
+
+            <!-- 活动区块 -->
+            <div class="section">
+                <div class="section-title">
+                    🏕️ 活动/饭局 <i>{{ activities.length }} 项</i>
+                </div>
+                <div class="activity-list" id="activityList">
+                    <div v-for="(act, actIdx) in activities" :key="act.id" class="activity-item">
+                        <!-- 活动头: 名称 + 垫付人 + 金额 -->
+                        <div class="activity-header">
+                            <span class="act-name">{{ act.name }}</span>
+                            <div class="act-paid">
+                                <span style="color:#2e405b;">垫付人</span>
+                                <select v-model="act.payerId">
+                                    <option v-for="m in members" :key="m.id" :value="m.id">{{ m.name }}</option>
+                                    <option v-if="members.length===0" disabled>-- 先添加成员 --</option>
+                                </select>
+                                <span>¥</span>
+                                <input type="number" min="0" step="0.01" v-model.number="act.amount" placeholder="0.00">
+                                <button class="remove-btn" @click="removeActivity(act.id)" style="margin-left:4px;">✕</button>
+                            </div>
+                        </div>
+                        <!-- 参与者复选框 -->
+                        <div class="participant-list">
+                            <span style="color:#3a4d70; margin-right:6px;">👍 参与人:</span>
+                            <span v-for="m in members" :key="'chk'+act.id+m.id" class="parti-check">
+                                <input type="checkbox" :value="m.id" v-model="act.participants" :id="'act'+act.id+'_'+m.id">
+                                <label :for="'act'+act.id+'_'+m.id">{{ m.name }}</label>
+                            </span>
+                            <span v-if="members.length===0" style="color:#999; padding-left:6px;">暂无成员</span>
+                        </div>
+                        <!-- 小计提示 (实时) -->
+                        <div style="font-size:0.85rem; color:#64748b; margin-top:8px; border-top:1px dashed #dce5f0; padding-top:8px; display: flex; justify-content: space-between;">
+                            <span>💵 总额 {{ act.amount ? '¥'+act.amount.toFixed(2) : '未填' }}</span>
+                            <span>👥 {{ act.participants.length }} 人参与</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="add-activity-area">
+                    <input type="text" v-model="newActName" placeholder="活动名称, 如: 滑雪/午餐" @keyup.enter="addActivity">
+                    <button class="primary-btn" @click="addActivity">➕ 添加活动</button>
+                </div>
+            </div>
+
+            <!-- 重置/示例按钮 -->
+            <div class="footer-actions">
+                <button class="secondary-btn" @click="resetToExample">📋 载入示例</button>
+                <button class="secondary-btn" @click="clearAll">🧹 清空所有</button>
+            </div>
+        </div>
+
+        <!-- 右侧：结算面板 -->
+        <div class="right-panel">
+            <div class="summary-box">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                    <span style="background:#3e5379; padding:8px 14px; border-radius: 40px;">💰 汇总</span>
+                    <span style="opacity:0.8;">支出 vs 应付</span>
+                </div>
+                <div class="summary-line">
+                    <span>总支出</span>
+                    <span style="font-weight:600;">¥ {{ totalPaid.toFixed(2) }}</span>
+                </div>
+                <div class="summary-line" style="font-size:1rem; opacity:0.9;">
+                    <span>人均应付 (按参与分摊)</span>
+                    <span>——</span>
+                </div>
+            </div>
+
+            <h3 style="font-weight:600; margin: 10px 0 16px 0; display: flex; gap: 8px; align-items: center;">
+                <span>⚖️ 债务清算</span>
+                <span class="badge">{{ debts.length > 0 ? debts.length : '无债务' }}</span>
+            </h3>
+            <div class="debt-list" v-if="debts.length > 0">
+                <div v-for="(debt, index) in debts" :key="index" class="debt-item">
+                    <span style="font-weight:500;">{{ debt.from }}</span>
+                    <span style="color:#63748b;"> 支付给 </span>
+                    <span style="font-weight:500;">{{ debt.to }}</span>
+                    <span class="debt-arrow">→</span>
+                    <span style="font-weight:700; background:#eaf0fc; padding:4px 14px; border-radius: 40px;">¥ {{ debt.amount.toFixed(2) }}</span>
+                </div>
+            </div>
+            <div v-else style="background:#f0f4fc; border-radius: 24px; padding: 34px 20px; text-align: center; color: #5a6d8c; border:1px dashed #bcc9e0;">
+                ⚡ 所有账目已结清，或者先添加活动和金额吧
+            </div>
+
+            <div class="warning-note" v-if="members.length && activities.length">
+                💡 提示：只有被勾选参与的人才会分摊该笔费用。没参与的不出钱。
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp, ref, computed } = Vue;
+
+    const app = createApp({
+        setup() {
+            // ---------- 数据 ----------
+            // members: { id, name, balance(实时计算) }
+            const members = ref([]);
+            const activities = ref([]);
+
+            // UI 输入
+            const newMemberName = ref('');
+            const newActName = ref('');
+
+            // 简单的自增id (实际可用时间戳)
+            let memberId = 100;
+            let actId = 1000;
+
+            // ---------- 辅助函数 ----------
+            function generateMemberId() { return memberId++; }
+            function generateActId() { return actId++; }
+
+            // 默认载入一个示例 (可快速体验)
+            function resetToExample() {
+                members.value = [];
+                activities.value = [];
+                memberId = 101;
+                actId = 1001;
+
+                // 三个小伙伴
+                const m1 = { id: generateMemberId(), name: '小张', balance: 0 };
+                const m2 = { id: generateMemberId(), name: '小杨', balance: 0 };
+                const m3 = { id: generateMemberId(), name: '小周', balance: 0 };
+                members.value = [m1, m2, m3];
+
+                // 活动1: 滑雪 (小张垫付800，三个人都去了)
+                const a1 = {
+                    id: generateActId(),
+                    name: '滑雪门票',
+                    payerId: m1.id,
+                    amount: 800,
+                    participants: [m1.id, m2.id, m3.id]
+                };
+                // 活动2: 火锅 (小杨垫付420, 但小周没吃火锅)
+                const a2 = {
+                    id: generateActId(),
+                    name: '火锅',
+                    payerId: m2.id,
+                    amount: 420,
+                    participants: [m1.id, m2.id]   // 小周没参与
+                };
+                // 活动3: 奶茶 (小周垫付88, 小杨没喝奶茶)
+                const a3 = {
+                    id: generateActId(),
+                    name: '奶茶',
+                    payerId: m3.id,
+                    amount: 88,
+                    participants: [m1.id, m3.id]   // 小张和小周
+                };
+                activities.value = [a1, a2, a3];
+            }
+
+            // 清空
+            function clearAll() {
+                members.value = [];
+                activities.value = [];
+                newMemberName.value = '';
+                newActName.value = '';
+                memberId = 100;
+                actId = 1000;
+            }
+
+            // 添加成员
+            function addMember() {
+                const name = newMemberName.value.trim();
+                if (!name) return;
+                members.value.push({
+                    id: generateMemberId(),
+                    name: name,
+                    balance: 0
+                });
+                newMemberName.value = '';
+            }
+
+            // 移除成员 (同时移除他作为参与者/付款人的关联)
+            function removeMember(id) {
+                members.value = members.value.filter(m => m.id !== id);
+                // 活动里去掉该成员：从participants中过滤，若payerId被移除则设空（稍后由用户重新选择）
+                activities.value.forEach(act => {
+                    act.participants = act.participants.filter(pid => pid !== id);
+                    if (act.payerId === id) {
+                        // 如果付款人就是被删除的成员，建议置空或设为第一个成员(如果有)
+                        if (members.value.length > 0) {
+                            act.payerId = members.value[0].id;   // 自动选第一个，或可保留 null，但select需要处理空
+                        } else {
+                            act.payerId = null;
+                        }
+                    }
+                });
+            }
+
+            // 添加活动
+            function addActivity() {
+                const name = newActName.value.trim();
+                if (!name) return;
+                if (members.value.length === 0) {
+                    alert('请先添加成员');
+                    return;
+                }
+                activities.value.push({
+                    id: generateActId(),
+                    name: name,
+                    payerId: members.value[0]?.id || null,   // 默认第一个成员
+                    amount: 0,
+                    participants: []        // 默认无人参与（需手动勾选）
+                });
+                newActName.value = '';
+            }
+
+            // 移除活动
+            function removeActivity(id) {
+                activities.value = activities.value.filter(a => a.id !== id);
+            }
+
+            // ---------- 核心计算：每个人的余额 ----------
+            const totalPaid = computed(() => {
+                return activities.value.reduce((sum, act) => sum + (Number(act.amount) || 0), 0);
+            });
+
+            // 核心：重新计算每个成员的balance (基于活动参与和垫付)
+            function computeBalances() {
+                // 先清零
+                members.value.forEach(m => m.balance = 0);
+
+                // 遍历每个活动
+                activities.value.forEach(act => {
+                    const amount = Number(act.amount) || 0;
+                    if (amount === 0) return; // 没花钱不影响
+                    const payerId = act.payerId;
+                    if (!payerId) return;      // 没选付款人，暂跳过（可提醒）
+
+                    const participantIds = act.participants || [];
+                    if (participantIds.length === 0) return; // 无人参与，费用无法分摊？但实际可视为付款人自己承担？但按逻辑如果没参与则不分摊，此时付款人自己付全部？但不太合理，所以当参与人为0时我们暂时不分摊，提示。也可以让付款人自己全付，但更清晰做法是提醒。
+                    // 此处采用: 如果无人参与，则相当于付款人自己付了全部，不会产生债务。但为了避免误解，我们在UI上会提示，且不产生分摊。
+                    if (participantIds.length === 0) {
+                        // 没有人参与则该笔费用由付款人自己承担（自己付给自己，balance不变相抵消）。这里不做任何balance变动。
+                        return;
+                    }
+
+                    const share = amount / participantIds.length;  // 人均应付
+
+                    // 1. 每个参与者 (包括付款人本人如果也在参与列表) 记录他们应该承担的份额(支出增加)
+                    participantIds.forEach(pid => {
+                        const member = members.value.find(m => m.id === pid);
+                        if (member) {
+                            // 参与者承担了 share 元债务 (即相当于他少了 share 元)
+                            member.balance -= share;
+                        }
+                    });
+
+                    // 2. 付款人 (垫付人) 获得 amount 元债权 (因为他掏了现金，别人要还他)
+                    const payer = members.value.find(m => m.id === payerId);
+                    if (payer) {
+                        payer.balance += amount;
+                    }
+                });
+
+                // 由于浮点误差整理保留两位小数
+                members.value.forEach(m => {
+                    m.balance = Math.round(m.balance * 100) / 100;
+                });
+            }
+
+            // 债务列表 (基于balance)
+            const debts = computed(() => {
+                computeBalances();  // 每次获取债务前更新余额
+
+                // 过滤出有余额(正为债主，负为欠债人)
+                const creditors = members.value.filter(m => m.balance > 0.001).map(m => ({ id: m.id, name: m.name, amount: m.balance }));
+                const debtors = members.value.filter(m => m.balance < -0.001).map(m => ({ id: m.id, name: m.name, amount: -m.balance }));
+
+                if (creditors.length === 0 || debtors.length === 0) return [];
+
+                // 排序 (金额大的优先)
+                creditors.sort((a,b) => b.amount - a.amount);
+                debtors.sort((a,b) => b.amount - a.amount);
+
+                let i = 0, j = 0;
+                const result = [];
+
+                while (i < debtors.length && j < creditors.length) {
+                    const debtor = debtors[i];
+                    const creditor = creditors[j];
+
+                    const payAmount = Math.min(debtor.amount, creditor.amount);
+                    if (payAmount > 0.01) {
+                        result.push({
+                            from: debtor.name,
+                            to: creditor.name,
+                            amount: payAmount
+                        });
+                    }
+
+                    debtor.amount -= payAmount;
+                    creditor.amount -= payAmount;
+
+                    if (debtor.amount < 0.001) i++;
+                    if (creditor.amount < 0.001) j++;
+                }
+                return result;
+            });
+
+            // 自动监视成员/活动变化，重新计算。但计算属性debts已依赖computeBalances
+
+            // 为了模板能方便使用，把ref导出
+            return {
+                members,
+                activities,
+                newMemberName,
+                newActName,
+                addMember,
+                removeMember,
+                addActivity,
+                removeActivity,
+                resetToExample,
+                clearAll,
+                totalPaid,
+                debts
+            };
+        }
+    });
+
+    app.mount('#app');
+</script>
+</body>
+</html>
